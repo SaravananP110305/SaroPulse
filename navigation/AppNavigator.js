@@ -17,7 +17,7 @@ export default function AppNavigator() {
   return (
     <NavigationContainer>
       <Stack.Navigator initialRouteName="Home">
-        <Stack.Screen name="Home" component={HomeScreen} />
+        <Stack.Screen name="Home" component={HomeScreen} options={{ title: 'SaroPulse' }} />
         <Stack.Screen name="AddDonor" component={AddDonorScreen} />
         <Stack.Screen name="DonorsList" component={DonorsListScreen} />
         <Stack.Screen name="DonorDetail" component={DonorDetailScreen} />

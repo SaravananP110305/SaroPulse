@@ -38,34 +38,46 @@ export default function DonorProfileScreen({ route, navigation }) {
 
   return (
     <ScrollView contentContainerStyle={styles.container}>
-      <Text style={styles.heading}>🩸 Donor Profile</Text>
+     {/* <Text style={styles.heading}>🩸 Donor Profile</Text> */}
 
       <View style={styles.card}>
-        <Text style={styles.label}>Name</Text>
-        <Text style={styles.value}>{donor.name}</Text>
+        <View style={styles.tableRow}>
+          <Text style={styles.tableHeader}>Name</Text>
+          <Text style={styles.tableValue}>{donor.name}</Text>
+        </View>
 
-        <Text style={styles.label}>Blood Group</Text>
-        <Text style={styles.value}>{donor.bloodGroup}</Text>
+        <View style={styles.tableRow}>
+          <Text style={styles.tableHeader}>Blood Group</Text>
+          <Text style={styles.tableValue}>{donor.bloodGroup}</Text>
+        </View>
 
-        <Text style={styles.label}>Location</Text>
-        <Text style={styles.value}>{donor.location}</Text>
+        <View style={styles.tableRow}>
+          <Text style={styles.tableHeader}>Location</Text>
+          <Text style={styles.tableValue}>{donor.location}</Text>
+        </View>
 
-        <Text style={styles.label}>Phone</Text>
-        <Text style={styles.value}>{donor.phone}</Text>
+        <View style={styles.tableRow}>
+          <Text style={styles.tableHeader}>Phone</Text>
+          <Text style={styles.tableValue}>{donor.phone}</Text>
+        </View>
 
-        <Text style={styles.label}>Expiry Days</Text>
-        <Text style={styles.value}>{donor.expiryDays}</Text>
+        <View style={styles.tableRow}>
+          <Text style={styles.tableHeader}>Expiry Days</Text>
+          <Text style={styles.tableValue}>{donor.expiryDays}</Text>
+        </View>
 
-        <Text style={styles.label}>Expiry Date</Text>
-        <Text style={styles.value}>{donor.expiryDate.toDate().toLocaleDateString()}</Text>
+        <View style={styles.tableRow}>
+          <Text style={styles.tableHeader}>Expiry Date</Text>
+          <Text style={styles.tableValue}>{donor.expiryDate.toDate().toLocaleDateString()}</Text>
+        </View>
       </View>
 
       <TouchableOpacity style={styles.updateButton} onPress={handleUpdate}>
-        <Text style={styles.buttonText}>✏️ Update Donor</Text>
+        <Text style={styles.buttonText}>Update Donor</Text>
       </TouchableOpacity>
 
       <TouchableOpacity style={styles.deleteButton} onPress={handleDelete}>
-        <Text style={styles.buttonText}>🗑️ Delete Donor</Text>
+        <Text style={styles.buttonText}>Delete Donor</Text>
       </TouchableOpacity>
     </ScrollView>
   );
@@ -81,38 +93,64 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     marginBottom: 20,
     textAlign: 'center',
-    color: '#1f2937',
+    color: '#b91c1c',  // Red heading color to match theme
   },
   card: {
-    backgroundColor: '#f3f4f6',
+    backgroundColor: '#fef2f2', // Light pink background for card
     padding: 20,
     borderRadius: 16,
+    marginTop: 55,
     marginBottom: 20,
     elevation: 3,
+    shadowColor: '#000',
+    shadowOpacity: 0.1,
+    shadowRadius: 6,
+    shadowOffset: { width: 0, height: 4 },
   },
-  label: {
+  tableRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginBottom: 12,
+    borderBottomWidth: 1,  // Border between rows
+    borderBottomColor: '#ddd', // Light border color between rows
+    paddingBottom: 12,  // Space for the bottom border
+  },
+  tableHeader: {
     fontSize: 14,
     fontWeight: '600',
-    color: '#374151',
-    marginTop: 10,
+    color: '#374151', // Dark gray color for labels
+    width: '40%',
+    paddingLeft: 8,  // Padding to align text inside the cell
+    borderRightWidth: 1,  // Border between header and value cells
+    borderRightColor: '#ddd', // Light border color between header and value
   },
-  value: {
+  tableValue: {
     fontSize: 16,
-    color: '#111827',
-    marginBottom: 4,
+    color: '#111827', // Darker text for values
+    width: '55%',
+    textAlign: 'left',  // Left-align the values now
+    paddingLeft: 8,  // Padding to align text inside the cell
   },
   updateButton: {
-    backgroundColor: '#10b981',
+    backgroundColor: '#10b981',  // Green button for update
     padding: 15,
     borderRadius: 12,
     alignItems: 'center',
     marginBottom: 12,
+    shadowColor: '#000',
+    shadowOpacity: 0.2,
+    shadowOffset: { width: 0, height: 4 },
+    shadowRadius: 4,
   },
   deleteButton: {
-    backgroundColor: '#ef4444',
+    backgroundColor: '#ef4444', // Red button for delete
     padding: 15,
     borderRadius: 12,
     alignItems: 'center',
+    shadowColor: '#000',
+    shadowOpacity: 0.2,
+    shadowOffset: { width: 0, height: 4 },
+    shadowRadius: 4,
   },
   buttonText: {
     color: '#fff',

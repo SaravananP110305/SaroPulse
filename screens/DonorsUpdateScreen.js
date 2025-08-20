@@ -1,13 +1,12 @@
 // screens/DonorsUpdateScreen.js
 import React, { useState } from 'react';
-import { View, Text, TextInput, Button, StyleSheet, Alert } from 'react-native';
+import { View, Text, TextInput, StyleSheet, Alert, TouchableOpacity } from 'react-native';
 import { db } from '../firebaseConfig';
 import { doc, updateDoc } from 'firebase/firestore';
 
 export default function DonorsUpdateScreen({ route, navigation }) {
-  const { donor } = route.params; // Get the donor data passed from the DonorProfileScreen
+  const { donor } = route.params;
 
-  // State for updating the donor's details
   const [name, setName] = useState(donor.name);
   const [bloodGroup, setBloodGroup] = useState(donor.bloodGroup);
   const [location, setLocation] = useState(donor.location);
@@ -26,14 +25,14 @@ export default function DonorsUpdateScreen({ route, navigation }) {
       location,
       phone,
       expiryDays: parseInt(expiryDays),
-      expiryDate: new Date(Date.now() + parseInt(expiryDays) * 24 * 60 * 60 * 1000), // Update expiry date
+      expiryDate: new Date(Date.now() + parseInt(expiryDays) * 24 * 60 * 60 * 1000),
     };
 
     try {
       const donorRef = doc(db, 'donors', donor.id);
       await updateDoc(donorRef, updatedDonor);
       Alert.alert('Donor updated successfully!');
-      navigation.goBack(); // Go back to the previous screen
+      navigation.goBack();
     } catch (error) {
       console.error(error);
       Alert.alert('Error updating donor');
@@ -42,8 +41,8 @@ export default function DonorsUpdateScreen({ route, navigation }) {
 
   return (
     <View style={styles.container}>
-      <Text style={styles.heading}>Update Donor</Text>
-      
+      {/* <Text style={styles.title}>🩸 Update Donor</Text> */}
+
       <TextInput
         placeholder="Name"
         style={styles.input}
@@ -75,27 +74,60 @@ export default function DonorsUpdateScreen({ route, navigation }) {
         value={expiryDays}
         onChangeText={setExpiryDays}
       />
-      <Button title="Update Donor" onPress={handleUpdate} color="#4CAF50" />
+
+      <TouchableOpacity style={styles.button} onPress={handleUpdate}>
+        <Text style={styles.buttonText}>Update Donor</Text>
+      </TouchableOpacity>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
-    padding: 20,
     flex: 1,
-    backgroundColor: 'white',
+    backgroundColor: '#fef2f2', // Light pink background to match theme
+    paddingHorizontal: 20,
+    paddingTop: 50,
+    alignItems: 'center',
   },
-  heading: {
-    fontSize: 24,
+  title: {
+    fontSize: 28,
     fontWeight: 'bold',
-    marginBottom: 20,
+    color: '#b91c1c', // Dark red color
+    marginBottom: 30,
+    textAlign: 'center',
   },
   input: {
+    width: '100%',
+    backgroundColor: '#ffffff',
+    borderRadius: 12,
+    paddingVertical: 14,
+    paddingHorizontal: 18,
+    fontSize: 16,
+    color: '#111827',
+    marginBottom: 16,
+    shadowColor: '#000',
+    shadowOpacity: 0.05,
+    shadowRadius: 8,
+    elevation: 4,
     borderWidth: 1,
-    borderColor: '#999',
-    marginBottom: 10,
-    padding: 10,
-    borderRadius: 8,
+    borderColor: '#e5e7eb',
+  },
+  button: {
+    width: '100%',
+    backgroundColor: '#dc2626', // Red matching your main theme
+    paddingVertical: 14,
+    borderRadius: 12,
+    alignItems: 'center',
+    marginTop: 20,
+    shadowColor: '#000',
+    shadowOpacity: 0.1,
+    shadowRadius: 10,
+    elevation: 6,
+  },
+  buttonText: {
+    color: '#ffffff',
+    fontSize: 18,
+    fontWeight: 'bold',
   },
 });

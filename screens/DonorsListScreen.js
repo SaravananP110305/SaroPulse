@@ -6,9 +6,9 @@ import {
   TouchableOpacity,
   StyleSheet,
   TextInput,
-  Alert
+  Alert,
 } from 'react-native';
-import { db } from '../firebaseConfig'; 
+import { db } from '../firebaseConfig';
 import { collection, onSnapshot, query, orderBy } from 'firebase/firestore';
 import * as Print from 'expo-print';
 import * as Sharing from 'expo-sharing';
@@ -18,6 +18,7 @@ import { Ionicons } from '@expo/vector-icons';
 export default function DonorsListScreen({ navigation }) {
   const [donors, setDonors] = useState([]);
   const [searchQuery, setSearchQuery] = useState('');
+  const [sortOption, setSortOption] = useState('name'); // NEW
 
   useEffect(() => {
     const q = query(collection(db, 'donors'), orderBy('expiryDate'));
@@ -26,18 +27,12 @@ export default function DonorsListScreen({ navigation }) {
         id: doc.id,
         ...doc.data(),
       }));
+
       setDonors(data);
     });
 
     return () => unsub();
   }, []);
-
-  const filteredDonors = donors.filter((donor) =>
-    donor.name?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    donor.bloodGroup?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    donor.location?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    donor.phone?.includes(searchQuery)
-  );
 
   const getRemainingPercent = (donor) => {
     const total = donor.expiryDays;
@@ -47,6 +42,32 @@ export default function DonorsListScreen({ navigation }) {
     );
     return Math.round((daysLeft / total) * 100);
   };
+
+  // --- NEW sort function
+  const sortDonors = (donorsList) => {
+    let sortedList = [...donorsList];
+    if (sortOption === 'name') {
+      sortedList.sort((a, b) => a.name.localeCompare(b.name));
+    } else if (sortOption === 'bloodGroup') {
+      sortedList.sort((a, b) => a.bloodGroup.localeCompare(b.bloodGroup));
+    } else if (sortOption === 'expiry') {
+      sortedList.sort((a, b) => {
+        const aPercent = getRemainingPercent(a);
+        const bPercent = getRemainingPercent(b);
+        return aPercent - bPercent; // Low expiry % first
+      });
+    }
+    return sortedList;
+  };
+
+  const filteredDonors = sortDonors(
+    donors.filter((donor) =>
+      donor.name?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      donor.bloodGroup?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      donor.location?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      donor.phone?.includes(searchQuery)
+    )
+  );
 
   const exportToPDF = async () => {
     if (filteredDonors.length === 0) {
@@ -91,7 +112,6 @@ export default function DonorsListScreen({ navigation }) {
 
     try {
       const { uri } = await Print.printToFileAsync({ html: htmlContent });
-
       const isShareAvailable = await Sharing.isAvailableAsync();
       if (isShareAvailable) {
         await Sharing.shareAsync(uri);
@@ -107,8 +127,6 @@ export default function DonorsListScreen({ navigation }) {
   return (
     <LinearGradient colors={['#fef2f2', '#fff']} style={{ flex: 1 }}>
       <View style={styles.container}>
-        <Text style={styles.heading}>Donor List</Text>
-
         <TextInput
           style={styles.searchInput}
           placeholder="🔍 Search by name, group, location..."
@@ -120,6 +138,38 @@ export default function DonorsListScreen({ navigation }) {
           <Ionicons name="document-text-outline" size={20} color="white" />
           <Text style={styles.exportText}>Export as PDF</Text>
         </TouchableOpacity>
+
+        <View style={styles.sortOptions}>
+          <TouchableOpacity
+            style={[styles.sortButton, sortOption === 'name' && styles.activeSortButton]}
+            onPress={() => setSortOption('name')}
+          >
+            <Ionicons name="person-outline" size={18} color={sortOption === 'name' ? 'white' : '#000'} />
+            <Text style={[styles.sortButtonText, sortOption === 'name' && styles.activeSortButtonText]}>
+              Name
+            </Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={[styles.sortButton, sortOption === 'bloodGroup' && styles.activeSortButton]}
+            onPress={() => setSortOption('bloodGroup')}
+          >
+            <Ionicons name="medkit-outline" size={18} color={sortOption === 'bloodGroup' ? 'white' : '#000'} />
+            <Text style={[styles.sortButtonText, sortOption === 'bloodGroup' && styles.activeSortButtonText]}>
+              Blood Group
+            </Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={[styles.sortButton, sortOption === 'expiry' && styles.activeSortButton]}
+            onPress={() => setSortOption('expiry')}
+          >
+            <Ionicons name="calendar-outline" size={18} color={sortOption === 'expiry' ? 'white' : '#000'} />
+            <Text style={[styles.sortButtonText, sortOption === 'expiry' && styles.activeSortButtonText]}>
+              Expiry %
+            </Text>
+          </TouchableOpacity>
+        </View>
 
         <FlatList
           data={filteredDonors}
@@ -136,7 +186,14 @@ export default function DonorsListScreen({ navigation }) {
                   {item.bloodGroup} | {item.location}
                 </Text>
               </View>
-              <Text style={styles.percent}>{getRemainingPercent(item)}%</Text>
+              <Text
+                style={[
+                  styles.percent,
+                  getRemainingPercent(item) === 0 && styles.expired // Add red color for expired blood
+                ]}
+              >
+                {getRemainingPercent(item)}%
+              </Text>
             </TouchableOpacity>
           )}
         />
@@ -149,13 +206,7 @@ const styles = StyleSheet.create({
   container: {
     padding: 16,
     flex: 1,
-  },
-  heading: {
-    fontSize: 24,
-    fontWeight: 'bold',
-    color: '#b91c1c',
-    textAlign: 'center',
-    marginBottom: 10,
+    paddingTop: 40,
   },
   searchInput: {
     backgroundColor: '#fff',
@@ -179,6 +230,38 @@ const styles = StyleSheet.create({
   exportText: {
     color: 'white',
     fontWeight: 'bold',
+  },
+  sortOptions: {
+    flexDirection: 'row',
+    justifyContent: 'space-around',
+    marginBottom: 10,
+  },
+  sortButton: {
+    paddingVertical: 10,
+    paddingHorizontal: 20,
+    backgroundColor: '#f1f5f9',
+    borderRadius: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
+    flexDirection: 'row',
+    gap: 6,
+    minWidth: 90,
+  },
+  activeSortButton: {
+    backgroundColor: '#dc2626', // Red background for active button
+    shadowColor: '#000',
+    shadowOpacity: 0.2,
+    shadowOffset: { width: 0, height: 4 },
+    shadowRadius: 4,
+    elevation: 5,
+  },
+  sortButtonText: {
+    fontSize: 14,
+    color: '#000', // Default color for text
+    fontWeight: 'bold',
+  },
+  activeSortButtonText: {
+    color: '#fff', // White text color for active button
   },
   item: {
     backgroundColor: '#fef2f2',
@@ -207,5 +290,8 @@ const styles = StyleSheet.create({
     fontSize: 18,
     fontWeight: 'bold',
     color: '#22c55e',
+  },
+  expired: {
+    color: '#dc2626', // Red color for expired blood
   },
 });
